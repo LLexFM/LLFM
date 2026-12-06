@@ -5,6 +5,10 @@
 переведённая на русский и адаптированная под расширение Chrome.
 Без хуков и без MCP-серверов: ничего не запускается само.
 
+Отдельно ставится официальный плагин Google Chrome
+[modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance) (Apache 2.0):
+справочник по современному веб-коду и навык `chrome-extensions` с правилами для Manifest V3.
+
 ## Что внутри
 
 | Файл | Что делает |
@@ -21,6 +25,25 @@
 
 ## Как установить (на ноутбуке)
 
+### Шаг 1. Плагин Google Chrome
+
+1. Проверьте Node.js: в PowerShell выполните `node -v`. Нужна версия **22 или новее**
+   (если меньше — обновите с https://nodejs.org).
+2. По желанию отключите анонимную статистику, которую плагин отправляет в Google
+   (имя агента, какие справки открывались, поисковые запросы Claude к справочнику; ваш код и сообщения не отправляются):
+   ```powershell
+   setx DISABLE_TELEMETRY 1
+   ```
+   После этого закройте и заново откройте терминал и Claude Code.
+3. В Claude Code введите по очереди:
+   ```
+   /plugin marketplace add GoogleChrome/modern-web-guidance
+   /plugin install modern-web-guidance@googlechrome
+   /reload-plugins
+   ```
+
+### Шаг 2. Комплект
+
 Откройте Claude Code в папке `Documents\nexus-project` и вставьте:
 
 > Возьми комплект из ветки `claude/integration-dev-tool-4q3bxj` репозитория
@@ -28,7 +51,10 @@
 > в `.claude/` этого проекта (существующие файлы не перезаписывай — если имя совпадает, спроси меня),
 > а `ecc-kit/LICENSE-ECC` и `ecc-kit/LICENSE-SUPERPOWERS` — в `.claude/`. Сверь оба файла из `rules/` с `CLAUDE.md`
 > и покажи мне противоречия, если есть. В `CLAUDE.md` добавь короткий раздел
-> «Порядок работы: /plan-step → правка → /check → сохранение». Потом сохрани это отдельным шагом в историю.
+> «Порядок работы: /plan-step → правка → /check → сохранение». Проверь, что плагин
+> modern-web-guidance установлен и навык `chrome-extensions` доступен. Затем пройдись по
+> «Output Checklist» из навыка `chrome-extensions` по коду Nexus и покажи мне список найденного —
+> **ничего не исправляй**, только отчёт. Потом сохрани установку комплекта отдельным шагом в историю.
 
 ## Как пользоваться
 
