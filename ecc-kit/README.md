@@ -1,7 +1,8 @@
-# Комплект для Nexus (из ECC и Superpowers)
+# Комплект для Nexus (из ECC, Superpowers и claude-code-skills)
 
 Небольшая выборка из [ECC](https://github.com/affaan-m/ECC) (лицензия MIT, см. `LICENSE-ECC`)
-и три правила из [Superpowers](https://github.com/obra/superpowers) (лицензия MIT, см. `LICENSE-SUPERPOWERS`),
+три правила из [Superpowers](https://github.com/obra/superpowers) (лицензия MIT, см. `LICENSE-SUPERPOWERS`)
+и аудитор с критериями «готово» из [claude-code-skills](https://github.com/Magerko/claude-code-skills) (лицензия MIT, см. `LICENSE-CLAUDE-CODE-SKILLS`),
 переведённая на русский и адаптированная под расширение Chrome.
 Без хуков и без MCP-серверов: ничего не запускается само.
 
@@ -13,11 +14,13 @@
 
 | Файл | Что делает |
 |---|---|
-| `.claude/agents/planner.md` | Составляет план перед большой правкой. Код не пишет. |
+| `.claude/agents/planner.md` | Составляет план перед большой правкой, с критерием «дано → когда → тогда» для каждого шага. Код не пишет. |
+| `.claude/agents/auditor.md` | Независимый аудит свежим взглядом: проверяет критерии запуском и в Chrome, ищет то, что сломается первым. Ничего не правит, отчёт в `docs/audit/`. |
 | `.claude/agents/code-reviewer.md` | Проверяет правку перед сохранением: ошибки, безопасность, поломки других сайтов. |
 | `.claude/agents/build-error-resolver.md` | Чинит упавшие проверки и ошибки загрузки расширения минимальными правками. |
 | `.claude/commands/plan-step.md` | Команда `/plan-step <задача>`: план → ждёт вашего «да». |
 | `.claude/commands/check.md` | Команда `/check`: проверки + ревью перед сохранением шага. |
+| `.claude/commands/audit.md` | Команда `/audit [что проверить]`: запускает аудитора, показывает сводку, ничего не чинит. |
 | `.claude/rules/ecc-coding.md` | Общие правила кода и безопасности (загружаются в каждый сеанс). |
 | `.claude/rules/superpowers-rules.md` | Три правила работы: «сначала причина, потом правка», «готово — только с доказательством», «проверяй замечания, прежде чем исправлять» (загружаются в каждый сеанс). |
 
@@ -49,7 +52,7 @@
 > Возьми комплект из ветки `claude/integration-dev-tool-4q3bxj` репозитория
 > https://github.com/LLexFM/LLFM, папка `ecc-kit/`. Скопируй содержимое `ecc-kit/.claude/`
 > в `.claude/` этого проекта (существующие файлы не перезаписывай — если имя совпадает, спроси меня),
-> а `ecc-kit/LICENSE-ECC` и `ecc-kit/LICENSE-SUPERPOWERS` — в `.claude/`. Сверь оба файла из `rules/` с `CLAUDE.md`
+> а `ecc-kit/LICENSE-ECC`, `ecc-kit/LICENSE-SUPERPOWERS` и `ecc-kit/LICENSE-CLAUDE-CODE-SKILLS` — в `.claude/`. Сверь оба файла из `rules/` с `CLAUDE.md`
 > и покажи мне противоречия, если есть. В `CLAUDE.md` добавь короткий раздел
 > «Порядок работы: /plan-step → правка → /check → сохранение». Проверь, что плагин
 > modern-web-guidance установлен и навык `chrome-extensions` доступен. Затем пройдись по
@@ -58,6 +61,7 @@
 
 ## Как пользоваться
 
-1. `/plan-step добавить поддержку сайта X` — получите план, ответьте «да».
+1. `/plan-step добавить поддержку сайта X` — получите план с критериями «готово» для каждого шага, ответьте «да».
 2. Claude делает шаг.
 3. `/check` — проверки и ревью. Если вердикт «можно сохранять» — шаг сохраняется в историю.
+4. После нескольких шагов или перед тем как считать сайт готовым — `/audit`. Получите отчёт; что из найденного чинить — решаете вы.
