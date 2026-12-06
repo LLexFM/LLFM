@@ -45,7 +45,7 @@ $node = Get-Command node -ErrorAction SilentlyContinue
 if ($node) {
     $v = (& node -v) -replace '^v', ''
     $major = [int]($v.Split('.')[0])
-    if ($major -ge 22) { Ok "Node.js $v" } else { Warn "Node.js $v — нужен 22 или новее (https://nodejs.org)" }
+    if ($major -ge 22) { Ok "Node.js $v" } else { Warn "Node.js $v — плагину modern-web-guidance нужен 22 или новее (https://nodejs.org)" }
 } else { Bad "Node.js не найден (https://nodejs.org)" }
 
 if (Get-Command git -ErrorAction SilentlyContinue) { Ok "git есть" } else { Bad "git не найден" }
@@ -56,8 +56,9 @@ if (Test-Path "nexus.pem") {
     & git check-ignore -q nexus.pem 2>$null
     if ($LASTEXITCODE -eq 0) { Ok "nexus.pem исключён из git" } else { Bad "nexus.pem НЕ в .gitignore — не сохраняйте шаги, пока не исправите" }
 }
-$trackedPem = & git ls-files nexus.pem nexus.crx 2>$null
-if ($trackedPem) { Bad "ключ или .crx уже в истории git: $trackedPem — напишите в облачный чат" }
+$inHistory = & git log --all --format= --name-only -- "*.pem" "*.crx" 2>$null | Where-Object { $_ } | Sort-Object -Unique
+if ($inHistory) { Bad "ключ или .crx есть в истории git: $($inHistory -join ', ') — ничего не отправляйте, напишите в облачный чат" }
+else { Ok "в истории git нет файлов .pem и .crx" }
 
 # --- Git state ---------------------------------------------------------------
 $branch = (& git rev-parse --abbrev-ref HEAD 2>$null)
@@ -76,7 +77,7 @@ if ($remote) {
     } else { Warn "у ветки нет связи с GitHub (upstream не задан)" }
 } else { Warn "нет репозитория на GitHub — у проекта нет резервной копии" }
 
-$last = & git log -1 --format="%h %ar: %s" 2>$null
+$last = & git log -1 "--date=format:%d.%m.%Y %H:%M" "--format=%h %ad: %s" 2>$null
 if ($last) { Write-Host "  Последний шаг: $last" }
 
 # --- Tests -------------------------------------------------------------------
@@ -92,7 +93,10 @@ if (-not $NoTests -and $node -and (Test-Path "tests\run_all.js")) {
 
 # --- HANDOVER ----------------------------------------------------------------
 if (Test-Path "docs\HANDOVER.md") {
-    $age = (Get-Date) - (Get-Item "docs\HANDOVER.md").LastWriteTime
+    $ts = & git log -1 --format=%ct -- docs/HANDOVER.md 2>$null
+    if ($ts) { $when = ([DateTimeOffset]::FromUnixTimeSeconds([int64]$ts)).LocalDateTime }
+    else { $when = (Get-Item "docs\HANDOVER.md").LastWriteTime }
+    $age = (Get-Date) - $when
     if ($age.TotalDays -gt 3) { Warn ("HANDOVER не обновлялся {0:N0} дн." -f $age.TotalDays) } else { Ok "HANDOVER на месте" }
 } else { Bad "нет docs\HANDOVER.md" }
 
@@ -110,10 +114,10 @@ Write-Host "Напоминание: в Chrome — chrome://extensions → Nexus 
 Write-Host "Контекст сеанса ~250 тыс. → «Обнови HANDOVER и журнал, сохрани шаг» → новый сеанс."
 Write-Host ""
 
-if ($NoClaude) { Read-Host "Enter — закрыть"; exit 0 }
+if ($NoClaude) { exit 0 }
 if (-not (Get-Command claude -ErrorAction SilentlyContinue)) { Read-Host "Enter — закрыть"; exit 0 }
 
-$answer = Read-Host "Запустить Claude Code здесь? [Enter — да / n — нет]"
+$answer = Read-Host "Запустить Claude Code здесь? [Enter — да / n — нет, закрыть]"
 if ($answer -match '^(n|н)') { exit 0 }
 
 $prompt = "Прочитай docs/HANDOVER.md, раздел «Состояние сейчас». Перескажи в 3–5 строках, где мы остановились и какой следующий шаг, и жди моей команды. Ничего не меняй."
