@@ -71,10 +71,13 @@ if ($dirty) {
 
 $remote = & git remote 2>$null
 if ($remote) {
+    $url = & git remote get-url (@($remote)[0]) 2>$null
+    if ($url -match 'github\.com') { $where = "GitHub" } else { $where = "удалённый репозиторий ($url)" }
     $ahead = & git rev-list --count "@{u}..HEAD" 2>$null
     if ($LASTEXITCODE -eq 0) {
-        if ([int]$ahead -gt 0) { Warn "$ahead шаг(ов) не отправлено в GitHub (git push)" } else { Ok "всё отправлено в GitHub" }
-    } else { Warn "у ветки нет связи с GitHub (upstream не задан)" }
+        if ([int]$ahead -gt 0) { Warn "$ahead шаг(ов) не отправлено в $where (git push)" } else { Ok "всё отправлено в $where" }
+    } else { Warn "у ветки нет связи с $where (upstream не задан)" }
+    if ($where -ne "GitHub") { Warn "резервная копия не на GitHub — при поломке ноутбука может пропасть" }
 } else { Warn "нет репозитория на GitHub — у проекта нет резервной копии" }
 
 $last = & git log -1 "--date=format:%d.%m.%Y %H:%M" "--format=%h %ad: %s" 2>$null
