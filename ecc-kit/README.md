@@ -1,6 +1,7 @@
-# Комплект из ECC для Nexus
+# Комплект для Nexus (из ECC и Superpowers)
 
-Небольшая выборка из [ECC](https://github.com/affaan-m/ECC) (лицензия MIT, см. `LICENSE-ECC`),
+Небольшая выборка из [ECC](https://github.com/affaan-m/ECC) (лицензия MIT, см. `LICENSE-ECC`)
+и три правила из [Superpowers](https://github.com/obra/superpowers) (лицензия MIT, см. `LICENSE-SUPERPOWERS`),
 переведённая на русский и адаптированная под расширение Chrome.
 Без хуков и без MCP-серверов: ничего не запускается само.
 
@@ -14,6 +15,7 @@
 | `.claude/commands/plan-step.md` | Команда `/plan-step <задача>`: план → ждёт вашего «да». |
 | `.claude/commands/check.md` | Команда `/check`: проверки + ревью перед сохранением шага. |
 | `.claude/rules/ecc-coding.md` | Общие правила кода и безопасности (загружаются в каждый сеанс). |
+| `.claude/rules/superpowers-rules.md` | Три правила работы: «сначала причина, потом правка», «готово — только с доказательством», «проверяй замечания, прежде чем исправлять» (загружаются в каждый сеанс). |
 
 Во всех файлах сказано: правила из `CLAUDE.md` проекта важнее.
 
@@ -24,7 +26,7 @@
 > Возьми комплект из ветки `claude/integration-dev-tool-4q3bxj` репозитория
 > https://github.com/LLexFM/LLFM, папка `ecc-kit/`. Скопируй содержимое `ecc-kit/.claude/`
 > в `.claude/` этого проекта (существующие файлы не перезаписывай — если имя совпадает, спроси меня),
-> а `ecc-kit/LICENSE-ECC` — в `.claude/LICENSE-ECC`. Сверь `rules/ecc-coding.md` с `CLAUDE.md`
+> а `ecc-kit/LICENSE-ECC` и `ecc-kit/LICENSE-SUPERPOWERS` — в `.claude/`. Сверь оба файла из `rules/` с `CLAUDE.md`
 > и покажи мне противоречия, если есть. В `CLAUDE.md` добавь короткий раздел
 > «Порядок работы: /plan-step → правка → /check → сохранение». Потом сохрани это отдельным шагом в историю.
 
